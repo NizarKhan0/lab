@@ -16,6 +16,10 @@
                         {{ __('Dashboard') }}
                     </flux:sidebar.item>
 
+                    <flux:sidebar.item icon="squares-2x2" :href="route('admin.apps')" :current="request()->routeIs('admin.apps')" wire:navigate>
+                        {{ __('Lab Apps') }}
+                    </flux:sidebar.item>
+
                     <flux:sidebar.item icon="cog-6-tooth" :href="route('admin.settings')" :current="request()->routeIs('admin.settings')" wire:navigate>
                         {{ __('Lab Settings') }}
                     </flux:sidebar.item>

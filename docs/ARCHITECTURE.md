@@ -72,7 +72,7 @@ erDiagram
 - `GET /sys-console/login` → Laluan Fortify (prefix `sys-console`; `/register` & `/sys-console/register` dimatikan)
 - `GET /dashboard` → Ringkasan KPI (`Total Apps`, `Live`, `Down`, `Client Private`) (bernilai `0` sehingga Modul 02 dibina)
 - `GET /admin/settings` → `App\Livewire\Admin\LabSettingsEditor::class` (`name('admin.settings')`) ✅
-- `GET /admin/apps` → `App\Livewire\Admin\LabAppManager::class` (`name('admin.apps')`) *(Modul 02)*
+- `GET /admin/apps` → `App\Livewire\Admin\LabAppManager::class` (`name('admin.apps')`) ✅
 - `/settings/*` → Tetapan akaun Starter Kit (`Profile`, `Password`, `2FA`, `Passkeys`) ✅
 
 ## 6. Verification & Quality Gates

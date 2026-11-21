@@ -1,9 +1,9 @@
 @php
     $settings = \App\Models\LabSetting::current();
-    $totalApps = 0;
+    $totalApps = \App\Models\LabApp::query()->count();
     $liveApps = 0;
     $downApps = 0;
-    $privateApps = 0;
+    $privateApps = \App\Models\LabApp::query()->where('visibility', 'client_private')->count();
 @endphp
 
 <x-layouts::app :title="__('Dashboard')">
@@ -25,6 +25,9 @@
             <div class="flex flex-wrap items-center gap-2">
                 <flux:button variant="outline" icon="globe-alt" :href="route('home')" target="_blank">
                     {{ __('Public Portal') }}
+                </flux:button>
+                <flux:button variant="outline" icon="squares-2x2" :href="route('admin.apps')" wire:navigate>
+                    {{ __('Lab Apps') }}
                 </flux:button>
                 <flux:button variant="primary" icon="cog-6-tooth" :href="route('admin.settings')" wire:navigate>
                     {{ __('Lab Settings') }}
