@@ -6,15 +6,17 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * @property int $id
  * @property string $site_title
  * @property string $tagline
  * @property string|null $description
- * @property string|null $uptime_kuma_url
- * @property string $uptime_kuma_slug
+ * @property string|null $logo_path
+ * @property string|null $favicon_path
  * @property Carbon|null $last_synced_at
+ * @property Carbon|null $updated_at
  */
 class LabSetting extends Model
 {
@@ -25,8 +27,8 @@ class LabSetting extends Model
         'site_title',
         'tagline',
         'description',
-        'uptime_kuma_url',
-        'uptime_kuma_slug',
+        'logo_path',
+        'favicon_path',
         'last_synced_at',
     ];
 
@@ -53,9 +55,33 @@ class LabSetting extends Model
                 'site_title' => 'MyLabCore',
                 'tagline' => 'Self-Hosted Staging Lab & Service Command Center',
                 'description' => 'Self-hosted staging hub, service directory, and live status portal.',
-                'uptime_kuma_url' => null,
-                'uptime_kuma_slug' => 'status',
             ],
         );
+    }
+
+    /**
+     * Public URL for the uploaded sidebar/portal logo, or null if using default SVG.
+     */
+    public function logoUrl(): ?string
+    {
+        if (blank($this->logo_path)) {
+            return null;
+        }
+
+        return Storage::disk('public')->url($this->logo_path);
+    }
+
+    /**
+     * Public URL for the active favicon (uploaded file or default SVG).
+     */
+    public function faviconUrl(): string
+    {
+        if (blank($this->favicon_path)) {
+            return '/favicon.svg?v=2';
+        }
+
+        $version = $this->updated_at->timestamp ?? 1;
+
+        return Storage::disk('public')->url($this->favicon_path).'?v='.$version;
     }
 }

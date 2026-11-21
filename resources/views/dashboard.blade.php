@@ -1,9 +1,10 @@
 @php
     $settings = \App\Models\LabSetting::current();
-    $totalApps = \App\Models\LabApp::query()->count();
-    $liveApps = 0;
-    $downApps = 0;
-    $privateApps = \App\Models\LabApp::query()->where('visibility', 'client_private')->count();
+    $apps = \App\Models\LabApp::with('latestSnapshot')->get();
+    $totalApps = $apps->count();
+    $liveApps = $apps->filter(static fn (\App\Models\LabApp $app): bool => $app->latestSnapshot?->status === 'up')->count();
+    $downApps = $apps->filter(static fn (\App\Models\LabApp $app): bool => $app->latestSnapshot?->status === 'down')->count();
+    $privateApps = $apps->where('visibility', 'client_private')->count();
 @endphp
 
 <x-layouts::app :title="__('Dashboard')">
@@ -64,17 +65,17 @@
         <div class="rounded-xl border border-zinc-200 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-[#0A0D16]/80">
             <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <flux:heading size="lg">{{ __('Telemetry & Sync Status') }}</flux:heading>
+                    <flux:heading size="lg">{{ __('Telemetry & Health Check') }}</flux:heading>
                     <flux:text class="text-sm text-zinc-600 dark:text-zinc-400">
-                        {{ __('Uptime Kuma Status Page:') }}
+                        {{ __('Engine:') }}
                         <span class="font-mono text-cyan-600 dark:text-cyan-400">
-                            {{ $settings->uptime_kuma_url ?: __('Optional (Not Configured)') }}
+                            {{ __('Built-in HTTP Health Probe (every 5 minutes)') }}
                         </span>
                     </flux:text>
                 </div>
 
                 <div class="rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 font-mono text-xs text-zinc-600 dark:border-zinc-800 dark:bg-[#06070B] dark:text-zinc-300">
-                    {{ __('Last Sync:') }}
+                    {{ __('Last Check:') }}
                     <span class="font-semibold text-cyan-600 dark:text-cyan-400">
                         {{ $settings->last_synced_at?->diffForHumans() ?? __('Never') }}
                     </span>

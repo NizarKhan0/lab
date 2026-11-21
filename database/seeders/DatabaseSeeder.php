@@ -29,6 +29,7 @@ class DatabaseSeeder extends Seeder
 
         $this->call([
             LabSettingSeeder::class,
+            TechStackSeeder::class,
             LabAppSeeder::class,
         ]);
     }

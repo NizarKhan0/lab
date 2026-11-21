@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Livewire\Admin;
 
 use App\Models\LabApp;
+use App\Models\TechStack;
 use Flux\Flux;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Hash;
@@ -14,10 +16,13 @@ use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 #[Title('Lab Apps Manager')]
 class LabAppManager extends Component
 {
+    use WithPagination;
+
     public string $search = '';
 
     public string $categoryFilter = 'all';
@@ -46,15 +51,26 @@ class LabAppManager extends Component
 
     public ?string $description = null;
 
-    public string $tech_stack_input = '';
-
-    public ?string $uptime_kuma_monitor_id = null;
+    /**
+     * @var array<int, string>
+     */
+    public array $selectedTechStacks = [];
 
     public int $sort_order = 0;
 
     public bool $is_active = true;
 
     public bool $hasExistingPasscode = false;
+
+    public function updatedSearch(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatedCategoryFilter(): void
+    {
+        $this->resetPage();
+    }
 
     /**
      * Auto-generate slug from name when creating a new app.
@@ -93,8 +109,7 @@ class LabAppManager extends Component
         $this->access_passcode = '';
         $this->hasExistingPasscode = filled($app->access_passcode);
         $this->description = $app->description;
-        $this->tech_stack_input = implode(', ', $app->tech_stack ?? []);
-        $this->uptime_kuma_monitor_id = $app->uptime_kuma_monitor_id;
+        $this->selectedTechStacks = array_values($app->tech_stack ?? []);
         $this->sort_order = $app->sort_order;
         $this->is_active = $app->is_active;
         $this->showFormModal = true;
@@ -126,16 +141,16 @@ class LabAppManager extends Component
                 'max:100',
             ],
             'description' => ['nullable', 'string', 'max:2000'],
-            'tech_stack_input' => ['nullable', 'string', 'max:500'],
-            'uptime_kuma_monitor_id' => ['nullable', 'string', 'max:40'],
+            'selectedTechStacks' => ['array'],
+            'selectedTechStacks.*' => ['string', 'max:80'],
             'sort_order' => ['required', 'integer', 'min:0', 'max:9999'],
             'is_active' => ['boolean'],
         ]);
 
-        $techStack = array_values(array_filter(array_map(
+        $techStack = array_values(array_unique(array_filter(array_map(
             static fn (string $item): string => trim($item),
-            explode(',', (string) ($validated['tech_stack_input'] ?? '')),
-        )));
+            $validated['selectedTechStacks'] ?? [],
+        ))));
 
         $payload = [
             'name' => $validated['name'],
@@ -145,7 +160,6 @@ class LabAppManager extends Component
             'visibility' => $validated['visibility'],
             'description' => $validated['description'],
             'tech_stack' => $techStack !== [] ? $techStack : null,
-            'uptime_kuma_monitor_id' => filled($validated['uptime_kuma_monitor_id']) ? $validated['uptime_kuma_monitor_id'] : null,
             'sort_order' => (int) $validated['sort_order'],
             'is_active' => (bool) $validated['is_active'],
         ];
@@ -232,10 +246,36 @@ class LabAppManager extends Component
     }
 
     /**
-     * @return Collection<int, LabApp>
+     * Toggle a tech stack tag on the active form.
+     */
+    public function toggleTechStack(string $name): void
+    {
+        if (in_array($name, $this->selectedTechStacks, true)) {
+            $this->selectedTechStacks = array_values(array_diff($this->selectedTechStacks, [$name]));
+
+            return;
+        }
+
+        $this->selectedTechStacks[] = $name;
+    }
+
+    /**
+     * @return Collection<int, TechStack>
      */
     #[Computed]
-    public function apps(): Collection
+    public function availableTechStacks(): Collection
+    {
+        return TechStack::query()
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->get();
+    }
+
+    /**
+     * @return LengthAwarePaginator<int, LabApp>
+     */
+    #[Computed]
+    public function apps(): LengthAwarePaginator
     {
         return LabApp::query()
             ->when($this->categoryFilter !== 'all', function ($query): void {
@@ -251,7 +291,7 @@ class LabAppManager extends Component
             })
             ->orderBy('sort_order')
             ->orderBy('id')
-            ->get();
+            ->paginate(10);
     }
 
     /**
@@ -319,8 +359,7 @@ class LabAppManager extends Component
         $this->access_passcode = '';
         $this->hasExistingPasscode = false;
         $this->description = null;
-        $this->tech_stack_input = '';
-        $this->uptime_kuma_monitor_id = null;
+        $this->selectedTechStacks = [];
         $this->sort_order = 0;
         $this->is_active = true;
     }

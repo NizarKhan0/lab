@@ -14,7 +14,7 @@
 ## 1. Technical Overview
 - **Base:** Official Laravel 13 Livewire Starter Kit (`auth`, `2FA`, `Passkeys`, `Settings`, Sidebar Layout).
 - **Database:** MySQL 8.0+ (InnoDB) — 3 Jadual Teras tanpa `user_id`.
-- **Integrasi:** Menarik status langsung daripada kontena **Uptime Kuma** (`http://host.docker.internal:3001` atau `https://uptime.mylabcore.com`) melalui endpoint Status Page API (`/api/status-page/{slug}` & `/api/status-page/heartbeat/{slug}`).
+- **Health Check:** Menggunakan `HealthCheckService` terbina dalam (`php artisan lab:check-health` setiap 5 minit melalui Laravel Scheduler) tanpa kebergantungan Uptime Kuma luaran.
 
 ## 2. ERD
 ```mermaid
@@ -68,9 +68,9 @@ erDiagram
 4. **Reverse Proxy & Docker Port:** `$middleware->trustProxies(at: '*');` wajib dalam `bootstrap/app.php`. Port Docker ialah `9003` (`${APP_PORT:-9003}:80`).
 
 ## 5. Peta Laluan (`routes/web.php`)
-- `GET /` → `welcome` (sementara; akan digantikan oleh `App\Livewire\PublicLabPortal::class` pada Modul 03) (`name('home')`)
-- `GET /sys-console/login` → Laluan Fortify (prefix `sys-console`; `/register` & `/sys-console/register` dimatikan)
-- `GET /dashboard` → Ringkasan KPI (`Total Apps`, `Live`, `Down`, `Client Private`) (bernilai `0` sehingga Modul 02 dibina)
+- `GET /` → `App\Livewire\PublicLabPortal::class` (`name('home')`) ✅
+- `GET /sys-console/login` → Laluan Fortify (prefix `sys-console`; `/register` & `/sys-console/register` dimatikan) ✅
+- `GET /dashboard` → Ringkasan KPI (`Total Apps`, `Live`, `Down`, `Client Private`) ✅
 - `GET /admin/settings` → `App\Livewire\Admin\LabSettingsEditor::class` (`name('admin.settings')`) ✅
 - `GET /admin/apps` → `App\Livewire\Admin\LabAppManager::class` (`name('admin.apps')`) ✅
 - `/settings/*` → Tetapan akaun Starter Kit (`Profile`, `Password`, `2FA`, `Passkeys`) ✅

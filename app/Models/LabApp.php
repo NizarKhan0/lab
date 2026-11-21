@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * @property int $id
@@ -16,7 +18,6 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $access_passcode
  * @property string|null $description
  * @property array<int, string>|null $tech_stack
- * @property string|null $uptime_kuma_monitor_id
  * @property int $sort_order
  * @property bool $is_active
  */
@@ -34,7 +35,6 @@ class LabApp extends Model
         'access_passcode',
         'description',
         'tech_stack',
-        'uptime_kuma_monitor_id',
         'sort_order',
         'is_active',
     ];
@@ -61,6 +61,22 @@ class LabApp extends Model
     }
 
     /**
+     * @return HasMany<UptimeSnapshot, $this>
+     */
+    public function snapshots(): HasMany
+    {
+        return $this->hasMany(UptimeSnapshot::class);
+    }
+
+    /**
+     * @return HasOne<UptimeSnapshot, $this>
+     */
+    public function latestSnapshot(): HasOne
+    {
+        return $this->hasOne(UptimeSnapshot::class)->latestOfMany('checked_at');
+    }
+
+    /**
      * Human-readable label for the category.
      */
     public function categoryLabel(): string
@@ -68,7 +84,7 @@ class LabApp extends Model
         return match ($this->category) {
             'public_demo' => 'Public Demo',
             'client_staging' => 'Client Staging',
-            'internal_tool' => 'Internal Tool',
+            'internal_tool' => 'Lab Tool',
             default => 'Public Demo',
         };
     }

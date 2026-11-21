@@ -3,7 +3,7 @@
         <div class="space-y-1">
             <div class="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-cyan-600 dark:text-cyan-400">
                 <span class="inline-block size-2 rounded-full bg-cyan-500 shadow-[0_0_8px_rgba(6,182,212,0.8)]"></span>
-                <span>02 // Lab Apps Manager</span>
+                <span>01 // Lab Apps Manager</span>
             </div>
             <flux:heading size="xl" class="font-semibold tracking-tight">
                 {{ __('Staging & Service Directory') }}
@@ -52,7 +52,7 @@
                 <flux:select.option value="all">{{ __('All Categories') }}</flux:select.option>
                 <flux:select.option value="public_demo">{{ __('Public Demo') }}</flux:select.option>
                 <flux:select.option value="client_staging">{{ __('Client Staging') }}</flux:select.option>
-                <flux:select.option value="internal_tool">{{ __('Internal Tool') }}</flux:select.option>
+                <flux:select.option value="internal_tool">{{ __('Lab Tool') }}</flux:select.option>
             </flux:select>
         </div>
     </div>
@@ -126,12 +126,8 @@
                                 <div class="inline-flex items-center gap-1">
                                     <flux:button size="xs" variant="ghost" icon="chevron-up" wire:click="moveUp({{ $app->id }})" aria-label="Move up" />
                                     <flux:button size="xs" variant="ghost" icon="chevron-down" wire:click="moveDown({{ $app->id }})" aria-label="Move down" />
-                                    <flux:button size="xs" variant="outline" icon="pencil-square" wire:click="openEditModal({{ $app->id }})">
-                                        {{ __('Edit') }}
-                                    </flux:button>
-                                    <flux:button size="xs" variant="danger" icon="trash" wire:click="confirmDelete({{ $app->id }})">
-                                        {{ __('Delete') }}
-                                    </flux:button>
+                                    <flux:button size="xs" variant="outline" icon="pencil-square" wire:click="openEditModal({{ $app->id }})" aria-label="Edit app" title="Edit" />
+                                    <flux:button size="xs" variant="danger" icon="trash" wire:click="confirmDelete({{ $app->id }})" aria-label="Delete app" title="Delete" />
                                 </div>
                             </td>
                         </tr>
@@ -145,6 +141,12 @@
                 </tbody>
             </table>
         </div>
+
+        @if ($this->apps->hasPages())
+            <div class="border-t border-zinc-200 px-4 py-3 dark:border-zinc-800">
+                {{ $this->apps->links() }}
+            </div>
+        @endif
     </div>
 
     <flux:modal wire:model="showFormModal" class="w-full max-w-2xl">
@@ -154,7 +156,7 @@
                     {{ $editingId ? __('Edit Lab Application') : __('Add Lab Application') }}
                 </flux:heading>
                 <flux:text class="text-sm text-zinc-500 dark:text-zinc-400">
-                    {{ __('Configure URL, visibility, optional client passcode, and Uptime Kuma mapping.') }}
+                    {{ __('Configure URL, visibility, and optional client access passcode.') }}
                 </flux:text>
             </div>
 
@@ -169,7 +171,7 @@
                 <flux:select wire:model="category" :label="__('Category')">
                     <flux:select.option value="public_demo">{{ __('Public Demo') }}</flux:select.option>
                     <flux:select.option value="client_staging">{{ __('Client Staging') }}</flux:select.option>
-                    <flux:select.option value="internal_tool">{{ __('Internal Tool') }}</flux:select.option>
+                    <flux:select.option value="internal_tool">{{ __('Lab Tool') }}</flux:select.option>
                 </flux:select>
 
                 <flux:select wire:model.live="visibility" :label="__('Visibility')">
@@ -193,27 +195,40 @@
 
             <flux:textarea wire:model="description" :label="__('Description')" rows="2" placeholder="Brief summary of this service..." />
 
-            <div class="grid gap-4 sm:grid-cols-3">
-                <div class="sm:col-span-2">
-                    <flux:input
-                        wire:model="tech_stack_input"
-                        :label="__('Tech Stack (comma-separated)')"
-                        placeholder="Laravel, Livewire, Docker"
-                    />
+            <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                    <flux:label>{{ __('Tech Stack') }}</flux:label>
+                    <a href="{{ route('admin.tech-stacks') }}" wire:navigate class="font-mono text-xs text-cyan-600 hover:underline dark:text-cyan-400">
+                        {{ __('Manage Tech Stacks →') }}
+                    </a>
                 </div>
-                <flux:input wire:model="sort_order" :label="__('Sort Order')" type="number" min="0" required />
+
+                @if ($this->availableTechStacks->isNotEmpty())
+                    <div class="flex max-h-36 flex-wrap gap-1.5 overflow-y-auto rounded-lg border border-zinc-200 bg-zinc-50/70 p-2.5 dark:border-zinc-800 dark:bg-[#06070B]">
+                        @foreach ($this->availableTechStacks as $stack)
+                            @php
+                                $selected = in_array($stack->name, $selectedTechStacks, true);
+                            @endphp
+                            <button
+                                type="button"
+                                wire:click="toggleTechStack('{{ addslashes($stack->name) }}')"
+                                class="cursor-pointer rounded-md border px-2.5 py-1 font-mono text-xs transition {{ $selected ? 'border-cyan-500 bg-cyan-500/15 font-semibold text-cyan-700 dark:text-cyan-300' : 'border-zinc-200 bg-white text-zinc-600 hover:border-cyan-500/40 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300' }}"
+                            >
+                                {{ $stack->name }}
+                            </button>
+                        @endforeach
+                    </div>
+                @else
+                    <flux:text class="text-xs text-zinc-500 dark:text-zinc-400">
+                        {{ __('No tech stacks defined yet. Add them in Tech Stacks.') }}
+                    </flux:text>
+                @endif
             </div>
 
-            <div class="grid gap-4 sm:grid-cols-2 sm:items-end">
-                <flux:input
-                    wire:model="uptime_kuma_monitor_id"
-                    :label="__('Uptime Kuma Monitor ID (Optional)')"
-                    placeholder="e.g. 12"
-                />
+            <flux:input wire:model="sort_order" :label="__('Sort Order')" type="number" min="0" required />
 
-                <div class="pb-2">
-                    <flux:checkbox wire:model="is_active" :label="__('Active (visible according to visibility rule)')" />
-                </div>
+            <div class="flex items-center justify-between gap-4 pt-1">
+                <flux:checkbox wire:model="is_active" :label="__('Active (visible according to visibility rule)')" />
             </div>
 
             <div class="flex justify-end gap-2 border-t border-zinc-200 pt-4 dark:border-zinc-800">

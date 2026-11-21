@@ -40,7 +40,7 @@ class LabAppManagerTest extends TestCase
             ->set('url', 'https://kilat.mylabcore.com/')
             ->set('category', 'public_demo')
             ->set('visibility', 'public')
-            ->set('tech_stack_input', 'Laravel, Livewire, Docker')
+            ->set('selectedTechStacks', ['Laravel', 'Livewire', 'Docker'])
             ->set('sort_order', 1)
             ->call('save')
             ->assertHasNoErrors();
@@ -120,8 +120,10 @@ class LabAppManagerTest extends TestCase
         $this->seed(LabAppSeeder::class);
         $this->seed(LabAppSeeder::class);
 
-        $this->assertSame(6, LabApp::query()->count());
+        $this->assertSame(5, LabApp::query()->count());
         $this->assertDatabaseHas('lab_apps', ['slug' => 'kilat', 'visibility' => 'public']);
+        $this->assertDatabaseHas('lab_apps', ['slug' => 'bentopdf', 'visibility' => 'public', 'category' => 'internal_tool']);
         $this->assertDatabaseHas('lab_apps', ['slug' => 'lppkn-staging', 'visibility' => 'client_private']);
+        $this->assertDatabaseMissing('lab_apps', ['slug' => 'uptime-kuma']);
     }
 }

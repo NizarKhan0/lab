@@ -20,6 +20,10 @@
                         {{ __('Lab Apps') }}
                     </flux:sidebar.item>
 
+                    <flux:sidebar.item icon="cpu-chip" :href="route('admin.tech-stacks')" :current="request()->routeIs('admin.tech-stacks')" wire:navigate>
+                        {{ __('Tech Stacks') }}
+                    </flux:sidebar.item>
+
                     <flux:sidebar.item icon="cog-6-tooth" :href="route('admin.settings')" :current="request()->routeIs('admin.settings')" wire:navigate>
                         {{ __('Lab Settings') }}
                     </flux:sidebar.item>

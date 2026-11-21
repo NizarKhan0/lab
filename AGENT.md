@@ -35,13 +35,13 @@
 - Aplikasi berstatus `client_private` WAJIB dilindungi dengan `access_passcode` (disimpan sebagai hash atau dibandingkan dengan `Hash::check`) serta rate limit (`throttle:10,1`). Aplikasi `internal` hanya dipaparkan kepada admin yang log masuk.
 - `$middleware->trustProxies(at: '*');` WAJIB aktif dalam `bootstrap/app.php` untuk Cloudflare Tunnel HTTPS.
 
-## 6. Performance & Uptime Kuma Integration
+## 6. Performance & Built-in Health Check
 - Jangan ping setiap subdomain secara langsung pada setiap muatan halaman awam!
-- Status `Live / Down` ditarik daripada **Uptime Kuma Status Page API** (`UPTIME_KUMA_URL`) oleh Laravel Scheduler (`lab:sync-uptime` setiap 5 minit) dan disimpan dalam jadual `uptime_snapshots` + `Cache`.
-- Jika `UPTIME_KUMA_URL` kosong atau gagal dicapai -> Smart Fallback: kekalkan snapshot terakhir atau paparkan status `unknown` (tiada crash).
+- Status `Live / Down` disemak secara berkala oleh **Laravel Scheduler** (`lab:check-health` setiap 5 minit melalui `HealthCheckService`) dan disimpan dalam jadual `uptime_snapshots`.
+- Jika sesuatu servis tidak dapat dicapai -> Smart Fallback: rekod `down` (tiada crash pada halaman awam).
 
 ## 7. Configuration & Docker
-- Pemboleh ubah persekitaran daripada `.env`: `APP_URL=https://mylabcore.com`, `APP_PORT=9003`, `UPTIME_KUMA_URL`, `UPTIME_KUMA_SLUG`.
+- Pemboleh ubah persekitaran daripada `.env`: `APP_URL=https://mylabcore.com`, `APP_PORT=9003`.
 - Docker produksi menggunakan port `9003` (`${APP_PORT:-9003}:80`) supaya tidak bertembung dengan `jana-prompt` (`9001`) dan `folio-app` (`9002`).
 
 ## 8. Guardrails
@@ -51,7 +51,7 @@
 ## 9. SOP Kerja (4 Lapisan)
 1. Baca `AGENT.md` + `docs/STATUS.md` + `docs/ARCHITECTURE.md` + nota modul.
 2. Senaraikan fail yang akan dicipta/diubah; tunggu kelulusan pemilik.
-3. Bina: Migration & Model -> Service (`UptimeKumaSyncService`) -> Livewire & Blade -> Seeder & Feature Test.
+3. Bina: Migration & Model -> Service (`HealthCheckService`) -> Livewire & Blade -> Seeder & Feature Test.
 
 ## 10. Quality Gates
 - Selepas setiap perubahan kod atau seeder, WAJIB jalankan dan lulus:

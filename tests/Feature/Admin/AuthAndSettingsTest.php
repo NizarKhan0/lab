@@ -5,10 +5,14 @@ declare(strict_types=1);
 namespace Tests\Feature\Admin;
 
 use App\Livewire\Admin\LabSettingsEditor;
+use App\Models\LabApp;
 use App\Models\LabSetting;
+use App\Models\UptimeSnapshot;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -49,15 +53,13 @@ class AuthAndSettingsTest extends TestCase
         $this->actingAs($user)
             ->get(route('admin.settings'))
             ->assertOk()
-            ->assertSee('Portal & Uptime Configuration');
+            ->assertSee('Portal & Health Check Configuration');
 
         Livewire::actingAs($user)
             ->test(LabSettingsEditor::class)
             ->set('site_title', 'MyLabCore Staging')
             ->set('tagline', 'Private Server Command Center')
             ->set('description', 'Updated lab description.')
-            ->set('uptime_kuma_url', 'https://uptime.mylabcore.com')
-            ->set('uptime_kuma_slug', 'main-lab')
             ->call('save')
             ->assertHasNoErrors();
 
@@ -66,45 +68,64 @@ class AuthAndSettingsTest extends TestCase
         $this->assertSame('MyLabCore Staging', $settings->site_title);
         $this->assertSame('Private Server Command Center', $settings->tagline);
         $this->assertSame('Updated lab description.', $settings->description);
-        $this->assertSame('https://uptime.mylabcore.com', $settings->uptime_kuma_url);
-        $this->assertSame('main-lab', $settings->uptime_kuma_slug);
     }
 
-    public function test_sync_now_handles_empty_url_and_valid_uptime_kuma_response(): void
+    public function test_check_health_now_probes_active_services_and_updates_timestamp(): void
     {
         $user = User::factory()->create();
-        LabSetting::current()->update(['uptime_kuma_url' => null]);
 
-        Livewire::actingAs($user)
-            ->test(LabSettingsEditor::class)
-            ->call('syncNow')
-            ->assertHasNoErrors();
-
-        $this->assertNull(LabSetting::current()->last_synced_at);
+        $app = LabApp::query()->create([
+            'name' => 'Kilat AI',
+            'slug' => 'kilat',
+            'url' => 'https://kilat.mylabcore.com/',
+            'category' => 'public_demo',
+            'visibility' => 'public',
+            'sort_order' => 1,
+            'is_active' => true,
+        ]);
 
         Http::fake([
-            'https://uptime.mylabcore.com/api/status-page/status' => Http::response([
-                'publicGroupList' => [
-                    [
-                        'monitorList' => [
-                            ['id' => 1, 'name' => 'Kilat'],
-                            ['id' => 2, 'name' => 'BentoPDF'],
-                        ],
-                    ],
-                ],
-            ], 200),
-        ]);
-
-        LabSetting::current()->update([
-            'uptime_kuma_url' => 'https://uptime.mylabcore.com',
-            'uptime_kuma_slug' => 'status',
+            'https://kilat.mylabcore.com/*' => Http::response('OK', 200),
         ]);
 
         Livewire::actingAs($user)
             ->test(LabSettingsEditor::class)
-            ->call('syncNow')
+            ->call('checkHealthNow')
             ->assertHasNoErrors();
 
         $this->assertNotNull(LabSetting::current()->fresh()?->last_synced_at);
+        $this->assertDatabaseHas(UptimeSnapshot::class, [
+            'lab_app_id' => $app->id,
+            'status' => 'up',
+        ]);
+    }
+
+    public function test_admin_can_upload_and_reset_logo_and_favicon(): void
+    {
+        Storage::fake('public');
+
+        $user = User::factory()->create();
+
+        Livewire::actingAs($user)
+            ->test(LabSettingsEditor::class)
+            ->set('logoUpload', UploadedFile::fake()->image('logo.png', 128, 128))
+            ->set('faviconUpload', UploadedFile::fake()->image('favicon.png', 64, 64))
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $settings = LabSetting::current()->fresh();
+        $this->assertNotNull($settings?->logo_path);
+        $this->assertNotNull($settings?->favicon_path);
+        Storage::disk('public')->assertExists((string) $settings->logo_path);
+        Storage::disk('public')->assertExists((string) $settings->favicon_path);
+
+        Livewire::actingAs($user)
+            ->test(LabSettingsEditor::class)
+            ->call('removeLogo')
+            ->call('removeFavicon');
+
+        $settings = LabSetting::current()->fresh();
+        $this->assertNull($settings?->logo_path);
+        $this->assertNull($settings?->favicon_path);
     }
 }
