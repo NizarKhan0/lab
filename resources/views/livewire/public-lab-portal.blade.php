@@ -1,25 +1,44 @@
 <div class="mx-auto w-full max-w-7xl px-3.5 py-4 sm:px-6 sm:py-6 lg:px-8">
-    <header class="flex flex-col gap-4 rounded-2xl border border-zinc-200 bg-white/90 p-4 shadow-xs backdrop-blur-md dark:border-cyan-500/20 dark:bg-[#0A0D16]/90 lg:flex-row lg:items-center lg:justify-between">
-        <div class="flex min-w-0 items-center gap-3">
-            <div class="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-cyan-500/30 bg-cyan-500/10 font-mono text-sm font-bold text-cyan-600 dark:text-cyan-400">
-                @if ($this->settings->logoUrl())
-                    <img src="{{ $this->settings->logoUrl() }}" alt="{{ $this->settings->site_title }}" class="size-full object-cover" />
-                @else
-                    <x-app-logo-icon class="size-6" />
-                @endif
+    <header class="flex flex-col gap-3.5 rounded-2xl border border-zinc-200 bg-white/90 p-3.5 shadow-xs backdrop-blur-md dark:border-cyan-500/20 dark:bg-[#0A0D16]/90 sm:p-4 lg:flex-row lg:items-center lg:justify-between">
+        <div class="flex items-start justify-between gap-3">
+            <div class="flex min-w-0 items-center gap-3">
+                <div class="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-cyan-500/30 bg-cyan-500/10 font-mono text-sm font-bold text-cyan-600 dark:text-cyan-400">
+                    @if ($this->settings->logoUrl())
+                        <img src="{{ $this->settings->logoUrl() }}" alt="{{ $this->settings->site_title }}" class="size-full object-cover" />
+                    @else
+                        <x-app-logo-icon class="size-6" />
+                    @endif
+                </div>
+                <div class="min-w-0">
+                    <div class="truncate font-mono text-sm font-bold uppercase tracking-wider text-zinc-900 dark:text-white">
+                        {{ $this->settings->site_title }}
+                    </div>
+                    <div class="line-clamp-1 text-xs text-zinc-500 dark:text-zinc-400 sm:line-clamp-none">
+                        {{ $this->settings->tagline }}
+                    </div>
+                </div>
             </div>
-            <div class="min-w-0">
-                <div class="truncate font-mono text-sm font-bold uppercase tracking-wider text-zinc-900 dark:text-white">
-                    {{ $this->settings->site_title }}
-                </div>
-                <div class="text-xs text-zinc-500 dark:text-zinc-400">
-                    {{ $this->settings->tagline }}
-                </div>
+
+            <div class="flex shrink-0 items-center gap-1.5 lg:hidden">
+                <button
+                    type="button"
+                    x-data
+                    x-on:click="$flux.appearance = $flux.appearance === 'dark' ? 'light' : 'dark'"
+                    class="inline-flex size-9 cursor-pointer items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-700 transition hover:border-cyan-500/40 dark:border-zinc-800 dark:bg-[#06070B] dark:text-zinc-300"
+                    aria-label="Toggle theme"
+                >
+                    <flux:icon.sun class="hidden size-4 dark:block" />
+                    <flux:icon.moon class="block size-4 dark:hidden" />
+                </button>
+
+                @auth
+                    <flux:button size="sm" variant="outline" icon="command-line" :href="route('dashboard')" wire:navigate aria-label="Console" />
+                @endauth
             </div>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-2 lg:justify-end">
-            <div class="flex flex-wrap gap-1 rounded-xl border border-zinc-200 bg-zinc-100/80 p-1 dark:border-zinc-800 dark:bg-[#06070B]">
+        <div class="flex items-center justify-between gap-2 lg:justify-end">
+            <div class="grid w-full grid-cols-2 gap-1 rounded-xl border border-zinc-200 bg-zinc-100/80 p-1 dark:border-zinc-800 dark:bg-[#06070B] sm:flex sm:w-auto sm:flex-nowrap sm:items-center">
                 @foreach ([
                     'all' => 'All',
                     'public_demo' => 'Public Demos',
@@ -29,29 +48,31 @@
                     <button
                         type="button"
                         wire:click="$set('categoryFilter', '{{ $value }}')"
-                        class="cursor-pointer rounded-lg px-2.5 py-1 font-mono text-xs transition {{ $categoryFilter === $value ? 'bg-cyan-600 text-white dark:bg-cyan-500 dark:text-zinc-950 font-semibold' : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white' }}"
+                        class="cursor-pointer truncate rounded-lg px-2.5 py-1.5 text-center font-mono text-xs transition sm:py-1 {{ $categoryFilter === $value ? 'bg-cyan-600 font-semibold text-white shadow-xs dark:bg-cyan-500 dark:text-zinc-950' : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white' }}"
                     >
                         {{ __($label) }}
                     </button>
                 @endforeach
             </div>
 
-            <button
-                type="button"
-                x-data
-                x-on:click="$flux.appearance = $flux.appearance === 'dark' ? 'light' : 'dark'"
-                class="inline-flex size-9 cursor-pointer items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-700 transition hover:border-cyan-500/40 dark:border-zinc-800 dark:bg-[#06070B] dark:text-zinc-300"
-                aria-label="Toggle theme"
-            >
-                <flux:icon.sun class="hidden size-4 dark:block" />
-                <flux:icon.moon class="block size-4 dark:hidden" />
-            </button>
+            <div class="hidden shrink-0 items-center gap-2 lg:flex">
+                <button
+                    type="button"
+                    x-data
+                    x-on:click="$flux.appearance = $flux.appearance === 'dark' ? 'light' : 'dark'"
+                    class="inline-flex size-9 cursor-pointer items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-700 transition hover:border-cyan-500/40 dark:border-zinc-800 dark:bg-[#06070B] dark:text-zinc-300"
+                    aria-label="Toggle theme"
+                >
+                    <flux:icon.sun class="hidden size-4 dark:block" />
+                    <flux:icon.moon class="block size-4 dark:hidden" />
+                </button>
 
-            @auth
-                <flux:button size="sm" variant="outline" icon="command-line" :href="route('dashboard')" wire:navigate>
-                    {{ __('Console') }}
-                </flux:button>
-            @endauth
+                @auth
+                    <flux:button size="sm" variant="outline" icon="command-line" :href="route('dashboard')" wire:navigate>
+                        {{ __('Console') }}
+                    </flux:button>
+                @endauth
+            </div>
         </div>
     </header>
 
@@ -89,6 +110,7 @@
         </p>
     @endif
 
+    @if ($this->publicApps->isNotEmpty() || ! auth()->check() || $this->internalApps->isEmpty())
     <section class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
         @forelse ($this->publicApps as $app)
             @php
@@ -189,6 +211,7 @@
             </div>
         @endforelse
     </section>
+    @endif
 
     @if ($this->remainingPublicAppsCount > 0)
         <div class="mt-6 flex justify-center">
@@ -209,7 +232,7 @@
         <section class="mt-10 space-y-4">
             <div class="flex items-center gap-2 border-b border-zinc-200 pb-2 font-mono text-xs uppercase tracking-widest text-cyan-600 dark:border-zinc-800 dark:text-cyan-400">
                 <flux:icon.shield-check class="size-4" />
-                <span>{{ __('Internal Lab Tools (Admin Only)') }}</span>
+                <span>{{ __('Internal Services (Admin Only)') }}</span>
             </div>
 
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
@@ -223,7 +246,13 @@
                             <div class="flex items-center justify-between gap-2">
                                 <span class="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase {{ $status === 'up' ? 'text-emerald-600 dark:text-emerald-400' : ($status === 'down' ? 'text-rose-600 dark:text-rose-400' : 'text-cyan-600 dark:text-cyan-400') }}">
                                     <span class="size-1.5 rounded-full {{ $status === 'up' ? 'bg-emerald-500' : ($status === 'down' ? 'bg-rose-500' : 'bg-cyan-500') }}"></span>
-                                    {{ $status === 'unknown' ? 'ACTIVE' : strtoupper($status) }}
+                                    @if ($status === 'up')
+                                        LIVE @if ($snapshot?->latency_ms !== null) {{ $snapshot->latency_ms }}ms @endif
+                                    @elseif ($status === 'unknown')
+                                        ACTIVE
+                                    @else
+                                        {{ strtoupper($status) }}
+                                    @endif
                                 </span>
                                 <span class="rounded bg-cyan-500/10 px-2 py-0.5 font-mono text-[10px] uppercase text-cyan-700 dark:text-cyan-300">
                                     INTERNAL
@@ -231,9 +260,23 @@
                             </div>
 
                             <h3 class="mt-3 text-base font-semibold text-zinc-900 dark:text-white">{{ $app->name }}</h3>
-                            <div class="mt-0.5 font-mono text-xs text-cyan-600 dark:text-cyan-400">
+                            <div class="mt-0.5 truncate font-mono text-xs text-cyan-600 dark:text-cyan-400">
                                 {{ parse_url($app->url, PHP_URL_HOST) ?: $app->url }}
                             </div>
+
+                            <p class="mt-2 line-clamp-2 min-h-10 text-sm text-zinc-600 dark:text-zinc-400">
+                                {{ $app->description ?: '—' }}
+                            </p>
+
+                            @if (! empty($app->tech_stack))
+                                <div class="mt-3 flex flex-wrap gap-1.5">
+                                    @foreach ($app->tech_stack as $tech)
+                                        <span class="rounded bg-zinc-100 px-2 py-0.5 font-mono text-[11px] text-zinc-600 dark:bg-zinc-800/90 dark:text-zinc-300">
+                                            {{ $tech }}
+                                        </span>
+                                    @endforeach
+                                </div>
+                            @endif
                         </div>
 
                         <div class="mt-4 pt-3">
@@ -246,7 +289,11 @@
                                 target="_blank"
                                 rel="noopener noreferrer"
                             >
-                                {{ __('Open Tool') }}
+                                {{ match ($app->category) {
+                                    'client_staging' => __('Launch Staging'),
+                                    'internal_tool' => __('Open Tool'),
+                                    default => __('Launch App'),
+                                } }}
                             </flux:button>
                         </div>
                     </article>

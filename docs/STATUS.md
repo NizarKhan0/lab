@@ -6,15 +6,17 @@
 | :---: | :--- | :--- | :---: | :--- | :--- |
 | 01 | Auth, Lab Settings & Dashboard | `docs/modules/01_auth_settings.md` | ✅ Siap | Tiada | Selesai dalam Sesi 1 (`AuthAndSettingsTest` lulus) |
 | 02 | Staging & Lab Apps Manager | `docs/modules/02_lab_apps_manager.md` | ✅ Siap | Modul 01 | Selesai dalam Sesi 2 (`LabAppManagerTest` & `LabAppSeeder` lulus) |
-| 03 | Public Lab Hub & Uptime Kuma Sync | `docs/modules/03_public_portal_uptime.md` | ✅ Siap | Modul 01, 02 | Selesai dalam Sesi 3 (`PublicLabPortalTest` lulus) |
+| 03 | Public Portal & Built-in Health Check | `docs/modules/03_public_portal_uptime.md` | ✅ Siap | Modul 01, 02 | Selesai dalam Sesi 3 (`PublicLabPortalTest` lulus) |
 
 ## Sesi Terakhir
-- **Siap (Sesi 3 + Pembersihan Uptime Kuma):**
-  - Jadual `uptime_snapshots` (tiada `user_id`), Model `UptimeSnapshot`, dan hubungan `LabApp::snapshots()` / `LabApp::latestSnapshot()`.
-  - Kebergantungan Uptime Kuma telah dibuang sepenuhnya (`2026_11_22_000004_remove_uptime_kuma_columns`); digantikan dengan `HealthCheckService::checkAll()` terbina dalam & arahan `php artisan lab:check-health` setiap 5 minit dalam `routes/console.php`.
-  - Halaman awam `PublicLabPortal` (`/`) dengan penapis kategori, toggle Light/Dark, butang `Load More` (> 12 kad), badge status neon (`LIVE + ms` / `DOWN` / `ACTIVE`), modal passcode `client_private` dengan `RateLimiter` (`10/min`), serta seksyen `Internal Lab Tools` & butang `Console` untuk admin sahaja.
-  - Semua Quality Gates lulus (`npm run build`, `pint`, `phpstan` 0 errors, `phpunit` 49 passed / 2 skipped).
+- **Siap (Lengkap & Sedia Deploy):**
+  - 1 fail migration bersepadu (`2026_11_22_000001_create_lab_tables.php`) untuk `lab_settings` (termasuk `logo_path`, `favicon_path`), `lab_apps`, `uptime_snapshots`, dan `tech_stacks`.
+  - **Built-in HTTP Health Check:** `HealthCheckService::checkAll()` & arahan `php artisan lab:check-health` dijadualkan setiap 5 minit dalam `routes/console.php` (tiada kebergantungan Uptime Kuma).
+  - **Admin Console:** Dashboard (`00`), Lab Apps (`01`, pagination 10, butang ikon sahaja), Tech Stacks (`02`, pagination 20, 28 skill daripada `nizarkhan.dev`), Lab Settings (`03`, muat naik & reset Logo/Favicon + `Check Health Now`).
+  - **Public Portal (`/`):** Responsif penuh (Mobile 1 lajur, Tablet 2 lajur, Laptop 3 lajur, Monitor 4 lajur), saiz kad seragam, `Load More` (> 12 kad), passcode `client_private` (`RateLimiter` `10/min`), dan butang `Console` / seksyen `Internal` hanya apabila `@auth`.
+  - **Docker:** `Dockerfile`, `docker-compose.yml` (port `9003`, `mylabcore_app`, `mylabcore_scheduler`, `mylabcore_db`), `docker/entrypoint.sh`, & `.dockerignore`.
+  - **CI & Quality Gates:** `.github/workflows/tests.yml` (PHP 8.4), `npm run build`, `pint`, `phpstan` (0 errors), & `phpunit` (53 passed / 2 skipped).
 - **Isu Terbuka:** Tiada.
 
 ## Langkah Seterusnya
-1. Sedia untuk ujian manual di pelayar (`http://lab.test` atau `php artisan serve`) dan penyediaan Docker/Cloudflare Tunnel (`port 9003`) apabila anda ingin deploy ke `server-mingyue`.
+1. Di `server-mingyue`: `git pull` -> `cp .env.example .env` (tetapkan `APP_URL=https://mylabcore.com`, `APP_PORT=9003`, `DB_*`) -> `docker compose up -d --build` -> `docker compose exec app php artisan db:seed --force`.

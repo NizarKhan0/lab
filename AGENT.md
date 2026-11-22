@@ -4,8 +4,8 @@
 > Jika permintaan bercanggah dengan fail ini: BERHENTI, tanya, kemudian KEMAS KINI peraturan ini.
 
 ## 1. Project Context
-- Projek Laravel 13 ini menggunakan **Official Laravel Livewire Starter Kit** (`C:\laragon\www\z\mylabcore`).
-- Produk: **MyLabCore** — Self-Hosted Staging Hub, Lab Directory & Uptime Kuma Status Portal (`https://mylabcore.com/`).
+- Projek Laravel 13 ini menggunakan **Official Laravel Livewire Starter Kit** (`C:\laragon\www\z\lab`).
+- Produk: **MyLabCore** — Self-Hosted Staging Hub, Lab Directory & Built-in Service Health Portal (`https://mylabcore.com/`).
 - Rujukan: `docs/PRD.md` · `docs/ARCHITECTURE.md` · `docs/modules/01..03.md` · `docs/STATUS.md` · `docs/BUILD_PLAN.md` · `docs/diagrams.md`
 
 ## 2. Technical Stack Lock (DILARANG UBAH)
@@ -29,7 +29,7 @@
 
 ## 5. Single-Owner Architecture, Roles & Security
 - Sistem ini adalah Portal Home Lab milik seorang pentadbir sahaja (**Nizar Khan**).
-- DILARANG meletakkan lajur `user_id` pada jadual `lab_settings`, `lab_apps`, atau `uptime_snapshots`.
+- DILARANG meletakkan lajur `user_id` pada jadual `lab_settings`, `lab_apps`, `uptime_snapshots`, atau `tech_stacks`.
 - Semua halaman Admin WAJIB menggunakan layout sidebar Starter Kit dan dilindungi middleware `['auth', 'verified']`.
 - Laluan Auth menggunakan prefix `sys-console` (`/sys-console/login`; pendaftaran awam `/register` dimatikan).
 - Aplikasi berstatus `client_private` WAJIB dilindungi dengan `access_passcode` (disimpan sebagai hash atau dibandingkan dengan `Hash::check`) serta rate limit (`throttle:10,1`). Aplikasi `internal` hanya dipaparkan kepada admin yang log masuk.

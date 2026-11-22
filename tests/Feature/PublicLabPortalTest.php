@@ -86,7 +86,7 @@ class PublicLabPortalTest extends TestCase
             ->get(route('home'))
             ->assertOk()
             ->assertSee('Console')
-            ->assertSee('Internal Lab Tools (Admin Only)')
+            ->assertSee('Internal Services (Admin Only)')
             ->assertSee('BentoPDF Internal');
     }
 
