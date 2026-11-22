@@ -19,4 +19,8 @@
 - **Isu Terbuka:** Tiada.
 
 ## Langkah Seterusnya
-1. Di `server-mingyue`: `git pull` -> `cp .env.example .env` (tetapkan `APP_URL=https://mylabcore.com`, `APP_PORT=9003`, `DB_*`) -> `docker compose up -d --build` -> `docker compose exec app php artisan db:seed --force`.
+1. **Deployed di `/opt/lab` (`server-mingyue`, port `9003`):**
+   - `APP_KEY` dijana ke `/opt/lab/.env` dan kontena dimulakan semula (`--force-recreate`).
+   - `migrate --force`, `db:seed --force`, dan `lab:check-health` berjaya dijalankan (`Checked 5 lab application(s)`).
+   - Nota: Gunakan domain yang disahkan di Resend untuk `MAIL_FROM_ADDRESS` (cth: `no-reply@nizarkhan.dev` atau sahkan `mylabcore.com`) supaya pengesahan emel di `/settings/profile` berjalan lancar.
+2. Kemas kini masa depan di server: `cd /opt/lab && git pull origin main && docker compose up -d --build`.
